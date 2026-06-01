@@ -12,20 +12,22 @@ struct PantryView: View {
     @Query(sort: \Ingredient.name) private var ingredients: [Ingredient]
     @Environment(\.modelContext) private var modelContext
     @State private var searchedIngredient: String = ""
+    @State private var isStackVisible: Bool = true
     
     var groupedIngredients: [String: [Ingredient]] {
         Dictionary(grouping: ingredients) { $0.category ?? "Other" }
     }
     
     var filteredIngredients: [Ingredient] {
-        if searchedIngredient.isEmpty {
-            return ingredients
-        } else {
-            return ingredients.filter { ingredient in
-                ingredient.name.lowercased().contains(searchedIngredient.lowercased())
-            }
+        return searchedIngredient == "" ? ingredients : ingredients.filter { ingredient in
+            ingredient.name.lowercased().contains(searchedIngredient.lowercased())
         }
     }
+    
+    var groupedFilteredIngredients: [String: [Ingredient]] {
+        Dictionary(grouping: filteredIngredients) { $0.category ?? "Other" }
+    }
+    
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -35,18 +37,21 @@ struct PantryView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal)
                     
-                    HStack {
-                        Image(systemName: "magnifyingglass")
-                            .foregroundColor(.gray)
-                        TextField("Search ingredients...", text: $searchedIngredient)
-                    }
-                    .padding(12)
-                    .background(Color(.systemGray6))
-                    .cornerRadius(12)
-                    .padding(.horizontal)
-                    
-                    List(filteredIngredients) { ingredient in
-                        Text(ingredient.name)
+                    if(!isStackVisible) {
+                        VStack {
+                            ForEach(groupedFilteredIngredients.keys.sorted(), id: \.self) { category in
+                                VStack(alignment: .leading, spacing: 10) {
+                                    Text(category)
+                                        .font(.title2)
+                                        .bold()
+                                        .padding(.horizontal)
+                                    
+                                    ForEach(groupedFilteredIngredients[category] ?? []) { ingredient in
+                                        ingredientRow(ingredient)
+                                    }
+                                }
+                            }
+                        }
                     }
                     
                     // Camera button
@@ -89,21 +94,27 @@ struct PantryView: View {
                     }
                     .padding(.horizontal)
                     
-                    VStack(alignment: .leading, spacing: 25) {
-                        ForEach(groupedIngredients.keys.sorted(), id: \.self) { category in
-                            VStack(alignment: .leading, spacing: 10) {
-                                Text(category)
-                                    .font(.title2)
-                                    .bold()
-                                    .padding(.horizontal)
-                                
-                                ForEach(groupedIngredients[category] ?? []) { ingredient in
-                                    ingredientRow(ingredient)
+                    if(isStackVisible) {
+                        VStack(alignment: .leading, spacing: 25) {
+                            ForEach(groupedIngredients.keys.sorted(), id: \.self) { category in
+                                VStack(alignment: .leading, spacing: 10) {
+                                    Text(category)
+                                        .font(.title2)
+                                        .bold()
+                                        .padding(.horizontal)
+                                    
+                                    ForEach(groupedIngredients[category] ?? []) { ingredient in
+                                        ingredientRow(ingredient)
+                                    }
                                 }
                             }
                         }
-                    }
+                    } //end if
                 }
+            }
+            .searchable(text: $searchedIngredient)
+            .onChange(of: searchedIngredient) {
+                isStackVisible = searchedIngredient.isEmpty
             }
         }
     }

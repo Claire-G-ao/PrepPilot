@@ -15,13 +15,15 @@ class RecipeViewModel: ObservableObject {
     func fetchRecipes(cuisine: String, diet: String, intolerance: String, ingredients: String, time: String) {
         self.isLoading = true
         
+        let apiKey = Bundle.main.infoDictionary?["API_KEY"] as? String ?? "Key Not Found"
+        
         var components = URLComponents()
         components.scheme = "https"
         components.host = "api.spoonacular.com"
         components.path = "/recipes/complexSearch"
         
         components.queryItems = [
-            URLQueryItem(name: "apiKey", value: "4b6462ecf1fe49a688b05735b6aa2a42"),
+            URLQueryItem(name: "apiKey", value: apiKey),
             URLQueryItem(name: "cuisine", value: cuisine),
             URLQueryItem(name: "diet", value: diet),
             URLQueryItem(name: "intolerances", value: intolerance),

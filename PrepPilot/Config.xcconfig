@@ -1,0 +1,11 @@
+//
+//  Config.xcconfig
+//  PrepPilot
+//
+//  Created by Claire Gao on 2026-06-01.
+//
+
+// Configuration settings file format documentation can be found at:
+// https://developer.apple.com/documentation/xcode/adding-a-build-configuration-file-to-your-project
+
+API_KEY = 30fa96d71fd0415baeb098c6edfdf8f9
