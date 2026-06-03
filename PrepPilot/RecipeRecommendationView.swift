@@ -8,9 +8,20 @@
 import SwiftUI
 
 struct RecipeRecommendationView: View {
+    @ObservedObject var viewModel: RecipeViewModel
     var body: some View {
-        
+        Group {
+            if viewModel.recipes.isEmpty {
+                LoadingView(
+                    progress: viewModel.currentProgress
+                )
+            } else {
+                
+            }
+        }
     }
 }
+
+
 
 
