@@ -10,7 +10,7 @@ import SwiftData
 import Foundation
 
 @main
-struct CookingAppApp: App {
+struct CookingAppApp: App {    
     var body: some Scene {
         WindowGroup {
             ContentView()

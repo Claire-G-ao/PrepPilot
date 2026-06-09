@@ -32,7 +32,9 @@ struct GenerateRecipeCard: View {
                 diet: cuisineDiet,
                 intolerance: cuisineIntolerance,
                 ingredients: pantryItems,
-                time: timeString
+                time: timeString,
+                pantry: ingredients
+                
             )
             
             showResults = true
@@ -48,6 +50,7 @@ struct GenerateRecipeCard: View {
                 .frame(width: 300, height: 50)
         }
         .navigationDestination(isPresented: $showResults) {
+            RecipeRecommendationView(viewModel: viewModel)
         }
     }
 }

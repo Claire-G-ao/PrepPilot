@@ -16,7 +16,7 @@ class RecipeViewModel: ObservableObject {
     
     private var progressTimer: AnyCancellable?
 
-    func fetchRecipes(cuisine: String, diet: String, intolerance: String, ingredients: String, time: String) {
+    func fetchRecipes(cuisine: String, diet: String, intolerance: String, ingredients: String, time: String, pantry: [Ingredient]) {
         self.isLoading = true
         
         let apiKey = Bundle.main.infoDictionary?["API_KEY"] as? String ?? "Key Not Found"
@@ -46,8 +46,13 @@ class RecipeViewModel: ObservableObject {
             if let data = data {
                 do {
                     let decodedResponse = try JSONDecoder().decode(RecipeResponse.self, from: data)
+                    
+                    let sortedResults = decodedResponse.results.sorted { recipe1, recipe2 in
+                        return recipe1.matchPercentage(with: pantry) > recipe2.matchPercentage(with: pantry)
+                    }
+                    
                     DispatchQueue.main.async {
-                        self.recipes = decodedResponse.results
+                        self.recipes = sortedResults
                         self.isLoading = false
                     }
                 } catch {
@@ -73,20 +78,29 @@ class RecipeViewModel: ObservableObject {
             }
         }
     }
+    
     private func stopProgress(complete: Bool) {
-            progressTimer?.cancel()
-            
-            if complete {
-                withAnimation(.easeOut(duration: 0.2)) {
-                    self.currentProgress = 1.0
-                }
-                
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                    self.isLoading = false
-                }
-            } else {
-                self.isLoading = false
-                self.currentProgress = 0.0
+        progressTimer?.cancel()
+        
+        if complete {
+            withAnimation(.easeOut(duration: 0.2)) {
+                self.currentProgress = 1.0
             }
+            
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                self.isLoading = false
+            }
+        } else {
+            self.isLoading = false
+            self.currentProgress = 0.0
         }
+    }
+    
+    func sortRecipes(with pantry: [Ingredient]) {
+        recipes.sort { recipe1, recipe2 in
+            let score1 = recipe1.matchPercentage(with: pantry)
+            let score2 = recipe2.matchPercentage(with: pantry)
+            return score1 > score2
+        }
+    }
 }
